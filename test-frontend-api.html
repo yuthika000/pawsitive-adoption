@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 20px; margin: 5px; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Frontend API Connection Test</h1>
+    
+    <div>
+        <button onclick="testHealth()">Test Health</button>
+        <button onclick="testRegister()">Test Register</button>
+        <button onclick="testLogin()">Test Login</button>
+    </div>
+    
+    <div id="result"></div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        
+        function log(message, isError = false) {
+            const result = document.getElementById('result');
+            result.innerHTML += `<pre class="${isError ? 'error' : 'success'}">${message}</pre>`;
+        }
+        
+        async function testHealth() {
+            log('🔍 Testing health endpoint...');
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                log(`✅ Health: ${data.message}`);
+            } catch (error) {
+                log(`❌ Health Error: ${error.message}`, true);
+            }
+        }
+        
+        async function testRegister() {
+            log('🔍 Testing registration...');
+            try {
+                const response = await fetch(`${API_BASE}/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: 'Test User',
+                        email: 'test@example.com',
+                        password: 'password123'
+                    }),
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✅ Registration Successful!`);
+                    log(`User: ${data.user.name} (${data.user.email})`);
+                    log(`Token: ${data.token.substring(0, 50)}...`);
+                } else {
+                    log(`❌ Registration Failed: ${data.error || data.message}`, true);
+                }
+            } catch (error) {
+                log(`❌ Network Error: ${error.message}`, true);
+                log(`This is the error you're seeing in your React app!`, true);
+            }
+        }
+        
+        async function testLogin() {
+            log('🔍 Testing login...');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'test@example.com',
+                        password: 'password123'
+                    }),
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    log(`✅ Login Successful!`);
+                    log(`User: ${data.user.name}`);
+                } else {
+                    log(`❌ Login Failed: ${data.error || data.message}`, true);
+                }
+            } catch (error) {
+                log(`❌ Network Error: ${error.message}`, true);
+            }
+        }
+        
+        // Auto-test health on load
+        window.onload = () => testHealth();
+    </script>
+</body>
+</html>

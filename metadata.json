@@ -1,0 +1,7 @@
+{
+  "name": "Pawsitive Adoption",
+  "description": "A modern pet adoption system featuring an admin portal for pet management and a customer portal with AI-powered search and personalized pet discovery.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
